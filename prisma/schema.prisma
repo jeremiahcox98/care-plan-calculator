@@ -1,0 +1,105 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Patient {
+  id                    String     @id @default(uuid())
+  name                  String
+  hasInsurance          Boolean    @default(false)
+  individualDeductible  Float?
+  familyDeductible      Float?
+  individualOOPMax      Float?
+  familyOOPMax          Float?
+  createdAt             DateTime   @default(now())
+  updatedAt             DateTime   @updatedAt
+  carePlans             CarePlan[]
+}
+
+model Service {
+  id                      String                      @id @default(uuid())
+  name                    String                      @unique
+  defaultPrice            Float
+  covered                 Boolean                     @default(true)
+  createdAt               DateTime                    @default(now())
+  updatedAt               DateTime                    @updatedAt
+  carePlanItems           CarePlanItem[]
+  insuranceContractServices InsuranceContractService[]
+}
+
+model CarePlan {
+  id                String                      @id @default(uuid())
+  patientId         String
+  patient           Patient                     @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  insuranceContractId String?
+  insuranceContract InsuranceContract?          @relation(fields: [insuranceContractId], references: [id])
+  totalCost         Float
+  monthlyPayment    Float
+  oneTimePayment    Float
+  pdfPath           String?
+  createdAt         DateTime                    @default(now())
+  updatedAt         DateTime                    @updatedAt
+  items             CarePlanItem[]
+  insuranceProgress CarePlanInsuranceProgress?
+}
+
+model CarePlanItem {
+  id          String    @id @default(uuid())
+  carePlanId  String
+  carePlan    CarePlan  @relation(fields: [carePlanId], references: [id], onDelete: Cascade)
+  serviceId   String
+  service     Service   @relation(fields: [serviceId], references: [id])
+  quantity    Int
+  unitPrice   Float
+  totalPrice  Float
+  visitDay    Int       @default(1) // Which day/visit this service is for
+  createdAt   DateTime  @default(now())
+}
+
+model InsuranceContract {
+  id                String                      @id @default(uuid())
+  name              String                      @unique
+  perDiemCap        Float?
+  coinsurancePct    Float?                      // e.g., 0.20 for 20% patient responsibility
+  copayAmount       Float?
+  deductibleEnabled Boolean                     @default(false)
+  createdAt         DateTime                    @default(now())
+  updatedAt         DateTime                    @updatedAt
+  services          InsuranceContractService[]
+  carePlans         CarePlan[]
+}
+
+model InsuranceContractService {
+  id                    String              @id @default(uuid())
+  contractId            String
+  contract              InsuranceContract   @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  serviceId             String
+  service               Service             @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  covered               Boolean             @default(true)
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+
+  @@unique([contractId, serviceId])
+}
+
+model CarePlanInsuranceProgress {
+  id                      String    @id @default(uuid())
+  carePlanId              String    @unique
+  carePlan                CarePlan  @relation(fields: [carePlanId], references: [id], onDelete: Cascade)
+  deductibleRemaining     Float     @default(0)
+  oopRemaining            Float     @default(0)
+  individualDeductibleMet Float?
+  familyDeductibleMet     Float?
+  individualOOPMaxMet     Float?
+  familyOOPMaxMet         Float?
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+}
+

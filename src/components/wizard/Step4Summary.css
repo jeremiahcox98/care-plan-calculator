@@ -1,0 +1,46 @@
+.visits-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.visit-card {
+  border: 1px solid #EBEDF3;
+  border-radius: var(--border-radius);
+  overflow: hidden;
+  background: var(--surface-color);
+}
+
+.visit-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  background: #F3F6F9;
+  border-bottom: 1px solid #EBEDF3;
+}
+
+.visit-details {
+  padding: 1.5rem;
+}
+
+.visit-services {
+  margin-bottom: 1.5rem;
+}
+
+.visit-calculations {
+  background: #F8F9FA;
+  padding: 1rem;
+  border-radius: var(--border-radius);
+}
+
+.calc-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #EBEDF3;
+}
+
+.calc-row:last-child {
+  border-bottom: none;
+}

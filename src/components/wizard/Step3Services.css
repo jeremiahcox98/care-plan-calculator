@@ -1,0 +1,96 @@
+.services-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.service-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem;
+  border: 1px solid #E4E6EF;
+  border-radius: 8px;
+  background: var(--surface-color);
+  transition: var(--transition);
+}
+
+.service-item:hover {
+  border-color: #C1C3D1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.service-info {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.service-name {
+  font-weight: 500;
+  font-size: 0.95rem;
+  color: var(--text-main);
+}
+
+.service-price {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.service-controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.service-quantity,
+.service-visit-day {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.service-quantity label,
+.service-visit-day label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-main);
+  margin: 0;
+}
+
+.service-quantity input,
+.service-visit-day input {
+  width: 80px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #E4E6EF;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  background: var(--surface-color);
+  color: var(--text-main);
+  transition: var(--transition);
+  text-align: center;
+  margin: 0 0.5rem;
+}
+
+.service-visit-day input {
+  width: 60px;
+}
+
+.service-quantity input:focus,
+.service-visit-day input:focus {
+  border-color: var(--primary-color);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+}
+
+.service-total {
+  margin-left: 1rem;
+  font-weight: 600;
+  color: var(--text-main);
+  font-size: 0.95rem;
+}
+

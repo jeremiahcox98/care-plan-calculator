@@ -1,0 +1,75 @@
+.detail-header {
+  margin-bottom: 2rem;
+}
+
+.detail-title-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.detail-title-actions h2 {
+  margin: 0;
+  font-size: 2rem;
+  color: #333;
+}
+
+.pdf-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.detail-section {
+  margin-top: 1rem;
+}
+
+.detail-section p {
+  margin: 0.75rem 0;
+  font-size: 1rem;
+}
+
+.insurance-details {
+  margin-top: 1rem;
+  padding-left: 1rem;
+  border-left: 3px solid #3498db;
+}
+
+.pricing-summary {
+  background: #f8f9fa;
+  padding: 1.5rem;
+  border-radius: 4px;
+  margin-top: 1rem;
+}
+
+.pricing-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #ddd;
+}
+
+.pricing-item:last-child {
+  border-bottom: none;
+}
+
+.pricing-value {
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.pricing-highlight {
+  color: #27ae60;
+  font-size: 1.25rem;
+}
+
+code {
+  background: #f4f4f4;
+  padding: 0.25rem 0.5rem;
+  border-radius: 3px;
+  font-family: 'Courier New', monospace;
+  word-break: break-all;
+}
+

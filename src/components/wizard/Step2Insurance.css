@@ -1,0 +1,61 @@
+.payment-type-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.payment-type-card {
+  background: var(--surface-color);
+  border: 2px solid #E4E6EF;
+  border-radius: var(--border-radius);
+  padding: 3rem 2rem;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 280px;
+  width: 100%;
+  font-family: inherit;
+  box-shadow: var(--card-shadow);
+}
+
+.payment-type-card:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+}
+
+.payment-type-card:hover {
+  border-color: var(--primary-color);
+  box-shadow: 0 8px 24px rgba(255, 107, 107, 0.15);
+  transform: translateY(-2px);
+}
+
+.payment-type-card:active {
+  transform: translateY(0);
+}
+
+.payment-type-icon {
+  font-size: 4rem;
+  margin-bottom: 1.5rem;
+  line-height: 1;
+}
+
+.payment-type-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 0.75rem;
+  letter-spacing: -0.01em;
+}
+
+.payment-type-description {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+

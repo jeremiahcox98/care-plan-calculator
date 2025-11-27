@@ -1,0 +1,86 @@
+.wizard-container {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+/* Ensure content padding is consistent */
+.wizard-content {
+  padding: 1rem;
+  min-height: 400px;
+}
+
+.wizard-card {
+  padding: 2rem;
+  margin-top: 2rem;
+}
+
+.wizard-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid #EBEDF3;
+}
+
+/* Update step indicator styles */
+.wizard-steps {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+  padding: 0 2rem;
+}
+
+.wizard-steps::before {
+  content: '';
+  position: absolute;
+  top: 20px;
+  left: 40px;
+  right: 40px;
+  height: 2px;
+  background-color: #E4E6EF;
+  z-index: 0;
+}
+
+.wizard-step {
+  flex: 1;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+
+.wizard-step-number {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #E4E6EF;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 0.5rem;
+  font-weight: bold;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 0 4px var(--bg-color); /* Gap effect */
+}
+
+.wizard-step.active .wizard-step-number {
+  background-color: var(--primary-color);
+  color: white;
+  box-shadow: 0 0 0 4px var(--bg-color), 0 0 0 6px rgba(255, 107, 107, 0.2);
+}
+
+.wizard-step.completed .wizard-step-number {
+  background-color: var(--success);
+  color: white;
+}
+
+.wizard-step > div:last-child {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.wizard-step.active > div:last-child {
+  color: var(--primary-color);
+  font-weight: 600;
+}
