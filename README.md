@@ -122,6 +122,96 @@ care-plan-calculator/
 └── dist-electron/     # Built Electron files (generated)
 ```
 
+## Architecture Overview
+
+- **Local-first desktop app**: Electron packages a React UI with a SQLite database so every patient record, insurance contract, and PDF lives on the practitioner’s machine.
+- **Single TypeScript codebase**: Both the Electron main process and the React renderer are written in TypeScript and share utilities when possible.
+- **Deterministic pricing engine**: Insurance and pricing math lives in the Electron layer to guarantee consistent results regardless of UI state.
+
+### Electron main process
+
+- Bootstraps the application window, Prisma client, and SQLite database (`electron/main.ts`).
+- Registers every database, calculation, and PDF IPC handler via `ipcMain.handle(...)`, so renderer code never touches Node APIs directly.
+- Generates PDFs immediately after a care plan is saved and writes the resulting path back to the record.
+- Guards lifecycle events (window activation, clean shutdown) and ensures Prisma disconnects gracefully.
+
+### Preload script & IPC bridge
+
+- `electron/preload.ts` exposes a curated `window.electronAPI` object via `contextBridge`.
+- Each method (e.g., `createPatient`, `getCarePlans`, `calculateInsurancePricing`) proxies to the matching IPC handler, enabling the renderer to stay sandboxed.
+- This pattern keeps the renderer purely TypeScript/React while still accessing local capabilities like the filesystem and database.
+
+### React renderer
+
+- `src/App.tsx` wires React Router routes for the dashboard, wizard, admin panel, insurance contracts, and detail pages.
+- Components such as `Dashboard`, `CarePlanWizard`, and `AdminPanel` call the preload API to fetch or mutate data, keeping UI logic declarative.
+- Global styles live in `src/App.css` and page‑specific styles live beside each page to make it easy to restyle individual surfaces.
+
+### Prisma + SQLite
+
+- `prisma/schema.prisma` defines normalized models for patients, services, care plans, line items, insurance contracts, and deductible progress.
+- `electron/db-config.ts` configures the SQLite file location per environment, and Prisma keeps migrations consistent.
+- The database is opened once per process and reused via a singleton to avoid exceeding SQLite’s file‑handle limits.
+
+### Calculation engines
+
+- `electron/calculations.ts` handles the base pricing plan math (covered vs. uncovered totals, monthly and one‑time options).
+- `electron/insurance-calculations.ts` adds per-visit logic for deductibles, per diem caps, coinsurance/copay math, and payment projections.
+- Both engines return serializable objects so React components can render tables without duplicating business rules.
+
+### PDF generation
+
+- `electron/pdf-generator.ts` consumes the fully populated care plan (patient, services, insurance contract, progress).
+- Outputs include clinic branding, transparency tables, and payment plan summaries.
+- Paths are stored on the care plan to make “Open PDF” buttons possible even after the session ends.
+
+## IPC Surface
+
+| Channel | Defined in | Purpose |
+| --- | --- | --- |
+| `initialize-services` | `electron/main.ts` | Ensures default services exist on first launch. |
+| `get-services` / `create-service` / `update-service` | `electron/main.ts` | CRUD for the Services catalog. |
+| `create-patient` / `get-patients` / `update-patient` / `delete-patient` | `electron/main.ts` | Manage patient demographics and insurance settings. |
+| `create-care-plan` / `get-care-plans` / `get-care-plan` / `delete-care-plan` | `electron/main.ts` | Persist care plans, generate PDFs, and list historical records. |
+| `get-insurance-contracts` / `create-insurance-contract` / `update-insurance-contract` | `electron/main.ts` | Configure per-plan insurance rules and covered services. |
+| `calculate-pricing` | `electron/main.ts` & `electron/calculations.ts` | Simple covered/uncovered math for self-pay plans. |
+| `calculate-insurance-pricing` | `electron/main.ts` & `electron/insurance-calculations.ts` | Full insurance flow with per-visit transparency and payment options. |
+| `open-pdf` / `show-pdf-in-folder` | `electron/main.ts` | Delegates to the OS to open or reveal generated PDFs. |
+
+The renderer never calls Prisma or filesystem APIs directly—it always invokes these channels through `window.electronAPI`, which keeps the security surface small and testable.
+
+## Data Flow: Creating a Care Plan
+
+1. **User action**: From `Dashboard`, the user clicks “New Care Plan,” which routes to `CarePlanWizard`.
+2. **Step 1 – Patient**: The wizard collects patient name and insurance toggle. When submitted, it calls `createPatient` so the record exists before pricing.
+3. **Step 2 – Insurance**: If a contract is selected, the wizard fetches it with `getInsuranceContract` so coverage flags and per diem caps are available.
+4. **Step 3 – Services**: Services are loaded via `getServices` (after `initialize-services` runs once). Quantities and visit days are edited locally in React state.
+5. **Pricing preview**: Whenever services or insurance data change, the wizard calls `calculateInsurancePricing` (or `calculatePricing` for cash plans). The result powers the summary UI.
+6. **Persist + PDF**: On submit, the wizard sends `createCarePlan` with patient ID, items, pricing totals, and insurance progress. The Electron handler writes the care plan, spawns the PDF generator, and stores the PDF path back in the record.
+7. **Dashboard refresh**: After navigation back to `/`, `getCarePlans` reloads the table so the new entry (and its PDF actions) are visible immediately.
+
+## UI Surface Map
+
+- **Dashboard (`src/pages/Dashboard.tsx`)**: Lists every care plan with insurance badges, totals, PDF shortcuts, and delete actions.
+- **Care Plan Wizard (`src/pages/CarePlanWizard.tsx`)**: Four-step builder that orchestrates patient data entry, insurance selection, service configuration, and final review.
+- **Admin Panel (`src/pages/AdminPanel.tsx`)**: Edits service names, default prices, and coverage flags to keep catalogs current without touching the database directly.
+- **Insurance Contracts (`src/pages/InsuranceContracts.tsx`)**: CRUD UI for per-diem caps, deductibles, coinsurance, copays, and covered service mappings.
+- **Care Plan Detail (`src/pages/CarePlanDetail.tsx`)**: Read-only view that surfaces visit-level breakdowns, pricing math, insurance progress, and PDF status for a single plan.
+
+## Database Cheatsheet
+
+| Model | Purpose |
+| --- | --- |
+| `Patient` | Core demographics plus insurance-level deductibles and OOP maximums. |
+| `Service` | Catalog of billable services with default prices and coverage defaults. |
+| `CarePlan` | Header record containing totals, payment plans, insurance contract link, and PDF path. |
+| `CarePlanItem` | Line items tied to a care plan, including visit-day assignments for per-diem grouping. |
+| `InsuranceContract` | Stores per diem caps, coinsurance percentage, copay amounts, and toggle for deductible tracking. |
+| `InsuranceContractService` | Junction table mapping contracts to services with per-service coverage flags. |
+| `CarePlanInsuranceProgress` | Persists deductible/OOP remaining figures at the time the plan was created. |
+
+Refer to `prisma/schema.prisma` for exact fields and relationships.
+
 ## Usage
 
 ### Creating a Care Plan
